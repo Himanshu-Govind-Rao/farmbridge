@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kisaan Setu | Pro-Connect Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1b4332;
+            --secondary: #2d6a4f;
+            --accent: #ffb703;
+            --soft-green: #e9f5db;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: #f0f4f0; color: #1a1a1a; overflow-x: hidden; scroll-behavior: smooth; }
+
+        /* --- Login Overlay Styling (Ref image_1.png) --- */
+        #loginOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1b4332 0%, #081c15 100%);
+            display: flex; justify-content: center; align-items: center; z-index: 2000;
+        }
+        .login-card {
+            background: white; padding: 40px; border-radius: 24px; width: 100%; max-width: 420px;
+            text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .login-card h2 { color: var(--primary); font-weight: 800; margin-bottom: 25px; }
+        .login-input, select {
+            width: 100%; padding: 15px; margin-bottom: 15px; border: 1.5px solid #eee;
+            border-radius: 12px; outline: none; font-size: 1rem;
+        }
+        .login-input:focus { border-color: var(--secondary); background: #f9fff9; }
+        .btn-login {
+            width: 100%; padding: 15px; background: var(--secondary); color: white;
+            border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 1.1rem;
+        }
+
+        /* --- Main App (Originally Hidden) --- */
+        #mainApp { display: none; }
+
+        /* --- Common Navbar --- */
+        nav { 
+            background: var(--glass); backdrop-filter: blur(10px);
+            padding: 15px 5%; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 30px rgba(0,0,0,0.05);
+        }
+        .logo { font-size: 1.8rem; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+        .logo span { color: var(--accent); }
+        .nav-links button { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .role-tag { font-size: 0.8rem; background: #eee; padding: 4px 10px; border-radius: 20px; margin-left: 10px; color: #555; }
+
+        /* --- Core Layout (Based on image_0.png - The rich experience) --- */
+        .hero { 
+            height: 40vh; background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1500&q=80');
+            background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; text-align: center; color: white;
+        }
+        .hero-content h1 { font-size: 3.5rem; line-height: 1.1; margin-bottom: 10px; text-shadow: 2px 2px 10px rgba(0,0,0,0.3); }
+
+        .app-container { max-width: 1300px; margin: -60px auto 50px; display: grid; grid-template-columns: 1fr 350px; gap: 30px; padding: 0 20px; }
+
+        .main-panel { background: var(--white); border-radius: 24px; padding: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
+        
+        /* Farmer Input Section */
+        .farmer-input-area { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 15px; background: #f8f9fa; padding: 20px; border-radius: 15px; margin-bottom: 30px; }
+        input[type="text"], input[type="number"] { padding: 12px; border: 1.5px solid #ddd; border-radius: 10px; outline: none; transition: 0.3s; }
+        .btn-add { background: var(--secondary); color: white; border: none; padding: 0 25px; border-radius: 10px; cursor: pointer; font-weight: bold; }
+
+        /* Marketplace Cards (based on image_0.png visual structure) */
+        .crop-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .crop-card { border: 1px solid #eee; padding: 20px; border-radius: 18px; background: white; transition: 0.3s; }
+        .crop-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        
+        .crop-img-placeholder { height: 140px; background: #f0f0f0; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 15px; color: #ccc; font-size: 2.5rem; }
+        .tag { background: var(--soft-green); color: var(--secondary); padding: 4px 8px; border-radius: 5px; font-size: 0.7rem; font-weight: bold; }
+        
+        /* Chat Sidebar (Ref image_0.png) */
+        .sidebar { background: var(--white); border-radius: 24px; padding: 25px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); height: fit-content; position: sticky; top: 100px; }
+        /* Chat Window ko Flexbox banaya taaki bubbles side-by-side ho sakein */
+        .chat-window { 
+            height: 350px; 
+            background: #f4f7f6; 
+            border-radius: 20px; 
+            margin: 15px 0; 
+            padding: 15px; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column; /* Messages upar se niche aayenge */
+            border: 1px solid #eee;
+        }
+
+        .msg { 
+            margin-bottom: 12px; 
+            padding: 12px 16px; 
+            border-radius: 18px; 
+            max-width: 80%; 
+            font-size: 0.9rem; 
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* Vyapari (Left Side) */
+        .msg.retailer { 
+            background: white; 
+            align-self: flex-start; 
+            border-bottom-left-radius: 4px; 
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        /* Kisan (Right Side) */
+        .msg.farmer { 
+            background: #dcf8c6; 
+            align-self: flex-end; 
+            border-bottom-right-radius: 4px; 
+            color: #1b4332;
+            margin-left: auto; /* Force to right */
+        }
+        /* Logistics Calc (Ref image_0.png) */
+        .calc-box { margin-top: 30px; background: var(--primary); color: white; padding: 20px; border-radius: 20px; }
+        .calc-box h4 { color: var(--accent); margin-bottom: 15px; }
+        .range-slider { width: 100%; margin: 10px 0; accent-color: var(--accent); }
+        
+        .msg {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            margin-bottom: 8px;
+            position: relative;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .msg.retailer {
+            align-self: flex-start;
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-bottom-left-radius: 4px;
+        }
+
+        .msg.farmer {
+            align-self: flex-end;
+            background: #dcf8c6; /* WhatsApp Green */
+            border-bottom-right-radius: 4px;
+            color: #1b4332;
+        }   
+
+        /* Scrollbar ko sundar banane ke liye */
+        .chat-window::-webkit-scrollbar { width: 4px; }
+        .chat-window::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .crop-card { animation: slideIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="login-card" style="background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(15px); border-radius: 28px; padding: 40px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); border: 1px solid rgba(255,255,255,0.4); text-align: center; width: 380px;">
+    
+        <div class="logo" style="margin-bottom: 10px; font-size: 2rem; font-weight: 800; color: #1b4332;">
+            KISAAN <span style="color: #f7a01b;">SETU</span>
+        </div>
+    
+        <h2 style="margin-bottom: 25px; color: #2d3748; font-weight: 600;">Namaste!</h2>
+
+        <label style="color: #666; font-size: 0.85rem; display: block; text-align: left; margin-bottom: 8px; margin-left: 5px;">Select Role:</label>
+        <select id="userRole" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; background: white; margin-bottom: 20px; outline: none; cursor: pointer;">
+            <option value="farmer">Main ek Kisaan hoon (Farmer)</option>
+            <option value="retailer">Main ek Vyapari hoon (Retailer)</option>
+        </select>
+
+        <input type="text" id="phone" placeholder="Mobile Number (10 digit)" style="width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 20px; outline: none; box-sizing: border-box;">
+
+        <button onclick="startApp()" style="width: 100%; padding: 15px; border-radius: 12px; border: none; background: #2d6a4f; color: white; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.3s; box-shadow: 0 8px 15px rgba(45, 106, 79, 0.2);">
+            Login Karein
+        </button>
+
+        <p style="margin-top: 20px; font-size: 0.85rem; color: #718096;">
+            Naya account? <a href="#" style="color: #2d6a4f; font-weight: 600; text-decoration: none;">Register Karein</a>
+        </p>
+    </div>
+</div>
+
+<div id="mainApp">
+    <nav>
+        <div class="logo">KISAAN <span>SETU</span> <span id="currentRoleBadge" class="role-tag"></span></div>
+        <div class="nav-links">
+            <button onclick="location.reload()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Bicholiye Hatao, Munafa Badhao</h1>
+            <p>Direct Deal | Secure Pay | Smart Logistics</p>
+        </div>
+    </section>
+
+    <div class="app-container">
+        <div class="main-panel">
+            
+            <div id="farmerActionArea">
+                <h2>Apni Fasal List Karein (Add Crop)</h2>
+                <div class="farmer-input-area">
+                    <input type="text" id="cropNameInput" placeholder="Fasal ka naam (e.g. Wheat)">
+                    <input type="number" id="cropQtyInput" placeholder="Quantity (Quintals)">
+                    <input type="number" id="cropPriceInput" placeholder="Price (per Qtl)">
+                    <button class="btn-add" onclick="addCrop()">Add to Market</button>
+                </div>
+            </div>
+            
+            <div id="retailerWelcomeArea" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Mandi Explore Karein</h2>
+                    <input type="text" id="searchInput" onkeyup="filterCrops()" placeholder="Fasal search karein..." style="padding: 10px; border-radius: 10px; border: 1px solid #ddd; width: 250px; outline: none;">
+                </div>
+                <p style="color: #666; margin-bottom: 25px;">Aaj mandi mein ye khaas faslein available hain:</p>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; align-items: center;">
+                <h3>Live Market Listings</h3>
+                <span style="color: green; font-weight: bold; font-size: 0.8rem;"><i class="fas fa-circle"></i> 142 Buyers Online</span>
+            </div>
+
+            <div class="crop-list">
+                <div class="crop-card">
+                    <div class="crop-img-placeholder"><i class="fas fa-seedling"></i></div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span class="tag">Available</span>
+                        <span style="font-size: 0.7rem; color: #888;"><i class="fas fa-map-marker-alt"></i> Lucknow</span>
+                    </div>
+                    <h4 style="margin: 10px 0;">Desi Sharbati Wheat</h4>
+                    <p style="font-size: 0.9rem; color: #555;">Qty: 50 Qtl | Rate: ₹2,400</p>
+                    <button class="action-btn" style="width: 100%; margin-top: 15px; padding: 12px; background: var(--secondary); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 700;">
+                        </button>
+                </div>
+
+                <div class="crop-card">
+                    <div class="crop-img-placeholder"><i class="fas fa-seedling"></i></div>
+                     <div style="display: flex; justify-content: space-between;">
+                        <span class="tag" style="background: #fff3cd; color: #856404;">12km Door</span>
+                        <span style="font-size: 0.7rem; color: #888;"><i class="fas fa-map-marker-alt"></i> UP-Kanpur</span>
+                    </div>
+                    <h4 style="margin: 10px 0;">Premium Basmati Rice</h4>
+                    <p style="font-size: 0.9rem; color: #555;">Available: 120 Qtl</p>
+                    <p style="font-weight: 800; color: var(--primary); margin: 5px 0;">₹3,200 <small>/ Qtl</small></p>
+                    <button class="action-btn" style="width: 100%; margin-top: 10px; padding: 12px; background: var(--secondary); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 700;"></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div id="notifBox" style="display:none; background: #d1fae5; border-left: 5px solid #059669; padding: 15px; border-radius: 12px; margin-bottom: 20px; animation: pulse 0.5s;">
+                <p style="font-size: 0.85rem; color: #065f46; font-weight: bold;">
+                    <i class="fas fa-check-circle"></i> Nayi Deal Pakki Hui! 
+                </p>
+                <p id="notifMsg" style="font-size: 0.75rem; color: #065f46;"></p>
+            </div>
+
+            <h3><i class="fas fa-comments"></i> Negotiation Chat</h3>
+            <div class="chat-container" style="display: flex; flex-direction: column; height: 100%;">
+                <div style="display: flex; gap: 5px; margin: 10px 0; flex-wrap: wrap;">
+                    <button onclick="quickMsg('₹100 kam kar do')" style="font-size: 0.75rem; padding: 6px 14px; border-radius: 20px; border: 1px solid #feb2b2; background: #fff5f5; color: #c53030; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-weight: 500; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">📉 Price Drop?</button>
+                    <button onclick="quickMsg('Deal Pakki?')" style="font-size: 0.75rem; padding: 6px 14px; border-radius: 20px; border: 1px solid #9ae6b4; background: #f0fff4; color: #276749; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-weight: 500; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">🤝 Deal Pakki?</button>
+                    <button onclick="quickMsg('Kal pickup hai')" style="font-size: 0.75rem; padding: 6px 14px; border-radius: 20px; border: 1px solid #fbd38d; background: #fffaf0; color: #9c4221; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-weight: 500; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">🚚 Pickup Update</button>
+                </div>
+
+                <div id="chatWindow" class="chat-window" style="flex-grow: 1; overflow-y: auto;">
+                    <div class="msg retailer">Retailer: Namaste! Kya rate hai?</div>
+                    <div class="msg farmer">Farmer: Namaste, ₹2400 final hai.</div>
+                </div>
+    
+                <div style="display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid #eee;">
+                    <button onclick="startVoice()" style="background:none; border:none; color:#2d6a4f; cursor:pointer;">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <input type="text" id="userMessage" onkeypress="handleChatKey(event)" style="flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #ddd; outline: none;" placeholder="Message...">
+                    <button onclick="sendMessage()" style="background: var(--accent); border: none; padding: 10px 18px; border-radius: 10px; cursor: pointer; color: #000;">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="calc-box" style="background: #ffffff; border: 1px solid #e2e8f0; color: #333; padding: 20px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-top: 20px;">
+                <h4 style="color: #2d6a4f; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;"><i class="fas fa-truck-moving"></i> Smart Freight Calc</h4>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="font-size: 0.8rem; color: #666;">Distance:</span>
+                    <span id="distVal" style="font-size: 0.85rem; font-weight: bold; color: #2d6a4f;">50 km</span>
+                </div>
+                <input type="range" id="frieghtSlider" oninput="updateFreight()" class="range-slider" min="10" max="500" value="50" style="width: 100%; accent-color: #2d6a4f;">
+                <p id="costEst" style="font-size: 0.7rem; color: #999; margin-top: 10px;">Est. Cost: ₹2,450 (Normal Truck)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function startApp() {
+        const role = document.getElementById('userRole').value;
+        const phone = document.getElementById('phone').value;
+
+        if(phone.length >= 10) {
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+
+            const roleBadge = document.getElementById('currentRoleBadge');
+            const farmerInputArea = document.getElementById('farmerActionArea');
+            const retailerWelcomeArea = document.getElementById('retailerWelcomeArea');
+
+            if(role === 'farmer') {
+                roleBadge.innerText = "Kisan Dashboard";
+                farmerInputArea.style.display = 'block';
+                retailerWelcomeArea.style.display = 'none';
+                // Saare buttons ko Farmer logic par set karein
+                document.querySelectorAll('.action-btn').forEach(btn => {
+                    btn.innerText = "Check Deal Status";
+                    btn.style.background = "var(--secondary)";
+                    btn.onclick = function() { checkDealStatus(this); };
+                });
+            } else {
+                roleBadge.innerText = "Retailer Panel";
+                farmerInputArea.style.display = 'none';
+                retailerWelcomeArea.style.display = 'block';
+                // Saare buttons ko Retailer logic par set karein
+                document.querySelectorAll('.action-btn').forEach(btn => {
+                    btn.innerText = "Deal Shuru Karein";
+                    btn.style.background = "#ffb703";
+                    btn.style.color = "#000";
+                    btn.onclick = function() { acceptDeal(this); };
+                });
+            }
+        } else {
+            alert("Bhaiya, sahi phone number daaliye!");
+        }
+    }
+
+    function addCrop() {
+        const name = document.getElementById('cropNameInput').value;
+        const qty = document.getElementById('cropQtyInput').value;
+        const price = document.getElementById('cropPriceInput').value;
+        const role = document.getElementById('userRole').value;
+
+        if(name === "" || qty === "" || price === "") {
+            alert("Bhaiya, kripya saari jaankari bhariye!");
+            return;
+        }
+
+        const marketList = document.querySelector('.crop-list');
+        const newCard = document.createElement('div');
+        newCard.className = 'crop-card';
+
+        // Dynamic button logic based on login role
+        let btnText = (role === 'farmer') ? "Check Deal Status" : "Deal Shuru Karein";
+        let btnBg = (role === 'farmer') ? "var(--secondary)" : "#ffb703";
+        let btnColor = (role === 'farmer') ? "#fff" : "#000";
+        let btnFunc = (role === 'farmer') ? "checkDealStatus(this)" : "acceptDeal(this)";
+
+        newCard.innerHTML = `
+            <div class="crop-img-placeholder"><i class="fas fa-seedling"></i></div>
+            <div style="display: flex; justify-content: space-between;">
+                <span class="tag" style="background: #e9f5db; color: #2d6a4f;">Available</span>
+                <span style="font-size: 0.7rem; color: #888;"><i class="fas fa-map-marker-alt"></i> Local Mandi</span>
+            </div>
+            <h4 style="margin: 10px 0;">${name}</h4>
+            <p style="font-size: 0.9rem; color: #555;">Qty: ${qty} Qtl | Rate: ₹${price}</p>
+            <button class="action-btn" onclick="${btnFunc}" style="width: 100%; margin-top: 15px; padding: 12px; background: ${btnBg}; color: ${btnColor}; border: none; border-radius: 10px; cursor: pointer; font-weight: 700;">
+                ${btnText}
+            </button>
+        `;
+
+        marketList.prepend(newCard);
+        document.getElementById('cropNameInput').value = '';
+        document.getElementById('cropQtyInput').value = '';
+        document.getElementById('cropPriceInput').value = '';
+    }
+
+    // RETAILER FUNCTION: Deal accept karne ke liye
+    function acceptDeal(button) {
+        const card = button.closest('.crop-card');
+        const cropName = card.querySelector('h4').innerText;
+
+        button.innerText = "✔ Deal Successful";
+        button.style.background = "#2a9d8f";
+        button.style.color = "white";
+        button.disabled = true;
+
+        const tag = card.querySelector('.tag');
+        tag.innerText = "Sold / Deal Done";
+        tag.style.background = "#059669";
+        tag.style.color = "white";
+
+        // Local storage mein save karein taaki Farmer dekh sake
+        localStorage.setItem('status_' + cropName, 'sold');
+    }
+
+    // FARMER FUNCTION: Status check karke sidebar dikhane ke liye
+    function checkDealStatus(button) {
+        const card = button.closest('.crop-card');
+        const cropName = card.querySelector('h4').innerText;
+        const status = localStorage.getItem('status_' + cropName);
+        
+        const box = document.getElementById('notifBox');
+        const msg = document.getElementById('notifMsg');
+
+        if(status === 'sold' || card.querySelector('.tag').innerText.includes("Sold")) {
+            box.style.display = 'block';
+            msg.innerText = `${cropName} ki deal Retailer ne accept kar li hai. Payment process shuru karein!`;
+            
+            // Farmer ke card ko bhi update kar dein
+            const tag = card.querySelector('.tag');
+            tag.innerText = "Sold / Deal Done";
+            tag.style.background = "#059669";
+            tag.style.color = "white";
+            button.innerText = "Download Receipt";
+        } else {
+            alert("Abhi is fasal ke liye koi update nahi hai. Kripya intezar karein!");
+            box.style.display = 'none';
+        }
+    }
+
+    function filterCrops() {
+        // 1. Input box se text lena
+        const input = document.getElementById('searchInput').value.toLowerCase();
+    
+        // 2. Saare cards ko select karna
+        const cards = document.querySelectorAll('.crop-card');
+
+        cards.forEach(card => {
+            // 3. Card ke andar ka heading (Crop Name) nikalna
+            const cropName = card.querySelector('h4').innerText.toLowerCase();
+        
+            // 4. Match hone par dikhana, nahi toh hide karna
+            if (cropName.includes(input)) {
+                card.style.display = "block"; // Card dikhao
+            } else {
+                card.style.display = "none"; // Card chhupa do
+            }
+        });
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('userMessage');
+        const chatWindow = document.getElementById('chatWindow');
+        const role = document.getElementById('userRole').value;
+
+        if (input.value.trim() === "") return;
+
+        // 1. User ka message screen par dikhana
+        addMessageToUI(input.value, role);
+        const sentText = input.value; // Store for logic
+        input.value = "";
+
+        // 2. Retailer ki taraf se "Typing..." animation (sirf kisan ko dikhega)
+        if (role === 'farmer') {
+            setTimeout(() => {
+                const typing = document.createElement('div');
+                typing.id = "typing-status";
+                    typing.style = "font-size: 0.7rem; color: #888; margin: 5px 0 10px 10px; font-style: italic;";
+                typing.innerText = "Vyapari likh raha hai...";
+                chatWindow.appendChild(typing);
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+
+                // 3. 1.5 second baad automatic reply
+                setTimeout(() => {
+                    const statusElement = document.getElementById('typing-status');
+                    if(statusElement) statusElement.remove();
+                
+                    let reply = "Theek hai, main check karke batata hoon.";
+                    if(sentText.includes("Price")) reply = "Bhaiya, rate pehle se hi kam hai, par sochte hain.";
+                    if(sentText.includes("Pakki")) reply = "Ji bilkul! Deal pakki samjhiye.";
+                
+                    addMessageToUI(reply, "retailer");
+                }, 1500);
+            }, 500);
+        }
+    }
+
+    function addMessageToUI(text, role) {
+        const chatWindow = document.getElementById('chatWindow');
+        const msgDiv = document.createElement('div');
+    
+        // Yahan hum wahi class use karenge jo CSS mein likhi hai
+        msgDiv.className = (role === 'farmer') ? 'msg farmer' : 'msg retailer';
+
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        msgDiv.innerHTML = `
+            <div style="font-size: 0.65rem; font-weight: bold; margin-bottom: 4px; opacity: 0.6;">
+                ${role === 'farmer' ? 'KISAN' : 'VYAPARI'}
+            </div>
+            ${text}
+            <div style="font-size: 0.6rem; text-align: right; margin-top: 4px; opacity: 0.4;">${time}</div>
+        `;
+
+        chatWindow.appendChild(msgDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    // Enter key se send karne ke liye
+    function handleChatKey(event) {
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+    }
+
+    function quickMsg(text){
+        document.getElementById('userMessage').value = text;
+        sendMessage();
+    }
+
+    function startVoice() {
+        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.lang = 'hi-IN'; // Hindi Support
+        recognition.onresult = (event) => {
+            document.getElementById('userMessage').value = event.results[0][0].transcript;
+            sendMessage();
+        };
+        recognition.start();
+    }
+
+    function updateFreight() {
+        // 1. Slider aur text elements ko unki ID se pakadna
+        const slider = document.getElementById('freightSlider');
+        const distDisplay = document.getElementById('distVal');
+        const costDisplay = document.getElementById('costEst');
+
+        if(slider && distDisplay && costDisplay) {
+            let km = slider.value; // Slider ki current position (e.g. 100)
+        
+            // 2. Screen par KM update karna
+            distDisplay.innerText = km + " km";
+        
+            // 3. Price calculate karna (₹49 per km ke hisaab se)
+            let totalCost = km * 49;
+        
+            // 4. Naya price screen par dikhana
+            costDisplay.innerText = "Est. Cost: ₹" + totalCost.toLocaleString('en-IN') + " (Normal Truck)";
+        }
+    }
+</script>
+
+</body>
+</html>
